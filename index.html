@@ -178,7 +178,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var
 .next{color:var(--rose);font-weight:600;letter-spacing:.04em}
 #floaters span{border-radius:50%;opacity:.45;filter:blur(.5px)}
 #gate{background:radial-gradient(circle at 50% 35%,#ffffff 0%,#fbf3ee 45%,#f3e3e8 100%)}
-#gate .mono{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:#fff;font-family:'Great Vibes',cursive;font-size:60px;line-height:1;color:var(--gold);border:2px solid var(--gold);box-shadow:0 0 0 8px rgba(201,162,74,.12);animation:hover 3s ease-in-out infinite}
+#gate .mono{width:96px;height:96px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:42px;line-height:1;padding:0 3px 2px 0;color:var(--gold);border:2px solid var(--gold);box-shadow:0 0 0 8px rgba(201,162,74,.12);animation:hover 3s ease-in-out infinite}
 #gate h1{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;color:var(--plum)}
 #gate p{color:#5d4d60}
 .kicker{color:var(--rose);letter-spacing:.32em}
@@ -197,7 +197,7 @@ body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;color:var
 .pocket{background:linear-gradient(160deg,#fffdf8,#f6ebe4)}
 .flap{background:linear-gradient(#f4e3dc,#ead3cb)}
 .seal{background:radial-gradient(circle at 35% 35%,#e6c66d,#a8792c);font-family:'Great Vibes',cursive;font-size:0;box-shadow:0 4px 12px rgba(168,121,44,.45)}
-.seal::after{content:"R";font-size:36px;color:#fff}
+.seal::after{content:"R";font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;font-size:26px;line-height:1;color:#fff}
 .envelope .tap{color:var(--rose)}
 .paper{background-color:var(--ivory);background-image:repeating-linear-gradient(transparent 0 31px,rgba(201,162,74,.14) 31px 32px);border:1px solid #efe3d3;font-family:'Lora',Georgia,serif;font-size:1.08rem;color:var(--ink)}
 .paper .greet{font-family:'Great Vibes',cursive;font-size:2rem;color:var(--rose)}
@@ -217,6 +217,19 @@ footer{color:#6d5d6f}
 #songSec.voice .sec-title{color:#fff;margin-bottom:18px}
 #songSec.voice .sec-title::after{background:linear-gradient(90deg,transparent,#e9cf86,transparent)}
 #songSec.voice #vTap{margin-top:20px}
+.flyscene{position:relative;width:260px;height:230px;margin:0 auto 8px;cursor:pointer}
+.cage{position:absolute;left:50%;bottom:10px;width:92px;height:112px;margin-left:-46px;z-index:2;transform-origin:50% 100%;border:3px solid #c9a24a;border-radius:46px 46px 8px 8px;background:repeating-linear-gradient(90deg,rgba(201,162,74,.95) 0 3px,transparent 3px 15px)}
+.cage::after{content:"";position:absolute;left:50%;top:-16px;width:14px;height:14px;margin-left:-10px;border:3px solid #c9a24a;border-radius:50%}
+.dove2{position:absolute;left:50%;bottom:34px;font-size:44px;line-height:1;transform:translateX(-50%);z-index:1}
+.uni2{position:absolute;right:-6px;bottom:8px;font-size:56px;line-height:1;z-index:3;transform:translateX(40px)}
+.flyscene.go .uni2{animation:charge 1.2s cubic-bezier(.5,0,.8,.4) forwards}
+@keyframes charge{0%{transform:translateX(40px)}75%{transform:translateX(-50px)}88%{transform:translateX(-36px) rotate(8deg)}100%{transform:translateX(-30px) rotate(0)}}
+.flyscene.hit .cage{animation:shake .3s linear 2}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.flyscene.broken .cage{animation:breakAway .7s ease-in forwards}
+@keyframes breakAway{to{opacity:0;transform:translateY(26px) scale(1.25) rotate(14deg)}}
+.flyscene.free .dove2{animation:doveUp 3.6s cubic-bezier(.3,.1,.3,1) forwards}
+@keyframes doveUp{0%{transform:translate(-50%,0) scale(1)}30%{transform:translate(-25%,-90px) scale(.75)}60%{transform:translate(-70%,-210px) scale(.42)}85%{transform:translate(-45%,-300px) scale(.18);opacity:1}100%{transform:translate(-50%,-360px) scale(.06);opacity:0}}
 #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:70}
 </style>
 </head>
@@ -299,7 +312,7 @@ footer{color:#6d5d6f}
 </section>
 
 <section id="endSec">
-  <div class="big-emoji reveal">🕊️🦄</div>
+  <div class="flyscene" id="flyscene"><span class="dove2">🕊️</span><div class="cage"></div><span class="uni2">🦄</span></div>
   <h3 class="script sec-title reveal">Fly high, akka</h3>
   <p class="sub reveal">Strong and free, all over the world. Wherever you go, I am always right behind you.</p>
   <div class="end-buttons reveal">
@@ -324,6 +337,11 @@ footer{color:#6d5d6f}
 </div>
 
 <script>
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+window.scrollTo(0, 0);
+addEventListener("load", () => window.scrollTo(0, 0));
+addEventListener("pageshow", () => window.scrollTo(0, 0));
 const CONFIG = {
   candles: 5,
   // Song: put the official YouTube video id and the start/end seconds of your lines.
@@ -648,6 +666,23 @@ $("#again").addEventListener("click", () => {
   scrollTo({top: 0, behavior: "smooth"});
   setTimeout(() => { bigCelebration(); playTune(); }, 700);
 });
+/* in-page arrows scroll smoothly without adding #anchors to the link */
+document.querySelectorAll('a.next[href^="#"]').forEach(a => a.addEventListener("click", e => {
+  e.preventDefault(); const t = document.querySelector(a.getAttribute("href")); if (t) t.scrollIntoView({behavior: "smooth"});
+}));
+$("#openBtn").addEventListener("click", () => window.scrollTo(0, 0));
+
+/* ---------- end: the unicorn breaks the cage and the dove flies high ---------- */
+let flown = false;
+function flyScene(){
+  const f = $("#flyscene"); f.className = "flyscene"; void f.offsetWidth;
+  f.classList.add("go");
+  setTimeout(() => f.classList.add("hit"), 950);
+  setTimeout(() => { f.classList.add("broken"); const r = f.querySelector(".cage").getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 60); }, 1600);
+  setTimeout(() => f.classList.add("free"), 1900);
+}
+new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !flown) { flown = true; flyScene(); } }), {threshold: .6}).observe($("#endSec"));
+$("#flyscene").addEventListener("click", flyScene);
 </script>
 </body>
 </html>
