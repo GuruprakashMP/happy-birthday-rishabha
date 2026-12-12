@@ -681,7 +681,11 @@ function flyScene(){
   setTimeout(() => { f.classList.add("broken"); const r = f.querySelector(".cage").getBoundingClientRect(); burst(r.left + r.width/2, r.top + r.height/2, 60); }, 1600);
   setTimeout(() => f.classList.add("free"), 1900);
 }
-new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !flown) { flown = true; flyScene(); } }), {threshold: .6}).observe($("#endSec"));
+let flyTimer = null;
+new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting && !flown) flyTimer = setTimeout(() => { flown = true; flyScene(); }, 700);
+  else if (!e.isIntersecting) clearTimeout(flyTimer);
+}), {threshold: 1}).observe($("#flyscene"));
 $("#flyscene").addEventListener("click", flyScene);
 </script>
 </body>
