@@ -606,41 +606,26 @@ function openStage(){
 }
 function closeStage(){ $("#stage").classList.add("hidden"); document.body.classList.remove("locked"); }
 if (CONFIG.voice) {
-  // The voice plays by itself, on loop, while this section is on screen; it pauses when she scrolls away.
+  // Button opens the full-screen photo of the two of them; the voice starts at once and loops until she closes it.
   const v = new Audio(CONFIG.voice); v.preload = "auto"; window.__voice = v;
-  const sec = $("#songSec");
-  sec.classList.remove("hidden"); sec.classList.add("voice");
-  sec.innerHTML = '<div class="vbg"></div><div class="vhearts"></div>' +
-    '<h3 class="sec-title">One more surprise</h3>' +
-    '<figure class="stage-photo"><img alt="Guru and Rishabha"><figcaption>🦄 &amp; 🕊️</figcaption></figure>' +
-    '<button class="btn ghost hidden" id="vTap">Tap here</button>';
-  const img = sec.querySelector("img"); img.src = $("#usImg").src;
-  sec.querySelector(".vbg").style.backgroundImage = "url(" + img.src + ")";
-  const hb = sec.querySelector(".vhearts");
-  for (let i = 0; i < 12; i++) {
-    const h = document.createElement("span"); h.textContent = ["💖","✨","💗","🌸"][i % 4];
-    h.style.left = (Math.random() * 100) + "%"; h.style.animationDuration = (9 + Math.random() * 8) + "s"; h.style.animationDelay = (-Math.random() * 12) + "s";
-    hb.appendChild(h);
-  }
-  let inView = false;
-  const tap = $("#vTap");
+  $("#songSec").classList.remove("hidden");
+  $("#songSec h3").textContent = "One more surprise";
+  $("#songSec .sub").textContent = "There is one more little thing waiting for you, akka.";
+  $("#songTitle").textContent = "";
+  $("#songBtn").textContent = "Open it";
+  $("#player").classList.add("hidden"); $("#ytLink").classList.add("hidden");
+  const note = $(".stage-note"), again = $("#voiceAgain"), isOpen = () => !$("#stage").classList.contains("hidden");
   const playV = () => {
-    stopTune();
     const pr = v.play();
-    if (pr) pr.then(() => tap.classList.add("hidden")).catch(() => tap.classList.remove("hidden"));
+    if (pr) pr.catch(() => { again.textContent = "Tap here"; again.classList.remove("hidden"); });
   };
-  v.addEventListener("ended", () => setTimeout(() => { if (inView) { v.currentTime = 0; playV(); } }, 1200));
-  new IntersectionObserver(es => es.forEach(e => {
-    inView = e.isIntersecting;
-    if (inView) { if (v.paused) playV(); } else v.pause();
-  }), {threshold: .55}).observe(sec);
-  tap.addEventListener("click", playV);
-  // unlock the audio during her first tap, so phones allow it to start by itself later
-  $("#openBtn").addEventListener("click", () => {
-    v.muted = true;
-    const pr = v.play();
-    if (pr) pr.then(() => { v.pause(); v.currentTime = 0; v.muted = false; }).catch(() => { v.muted = false; });
-  }, {once: true});
+  v.addEventListener("ended", () => setTimeout(() => { if (isOpen()) { v.currentTime = 0; playV(); } }, 1200));
+  again.addEventListener("click", () => { again.classList.add("hidden"); v.currentTime = 0; playV(); });
+  $("#songBtn").addEventListener("click", () => {
+    stopTune(); openStage(); note.textContent = ""; again.classList.add("hidden");
+    v.currentTime = 0; playV();
+  });
+  $("#stageClose").addEventListener("click", () => { v.pause(); closeStage(); });
 }
 
 /* ---------- memories ---------- */
